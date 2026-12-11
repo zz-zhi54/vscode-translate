@@ -1,0 +1,9 @@
+{
+    "description": "翻译 VS Code 的悬浮文档和选中的文本。",
+    "translateSelection": "翻译选中文本",
+    "provider": "用于翻译悬浮文档和选中文本的服务。使用 AI 前，请先运行「SideRead: 配置 AI 翻译」。",
+    "google": "Google 翻译",
+    "bing": "必应翻译",
+    "targetLanguage": "悬浮翻译和选中翻译的目标语言。默认译成简体中文（zh-CN）。可填写其他语言代码，例如 en 或 ja。",
+    "configureAI": "配置 AI 翻译"
+}

@@ -1,0 +1,7 @@
+**/*
+!dist/extension.js
+!THIRD_PARTY_NOTICES.md
+!package.json
+!package.nls*.json
+!README.md
+!l10n/bundle.l10n.*.json

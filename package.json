@@ -1,0 +1,119 @@
+{
+    "name": "sideread",
+    "displayName": "SideRead",
+    "description": "%description%",
+    "version": "0.1.6",
+    "publisher": "zz-zhi54",
+    "license": "UNLICENSED",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/zz-zhi54/vscode-translate.git"
+    },
+    "engines": {
+        "vscode": "^1.92.0"
+    },
+    "categories": [
+        "Other"
+    ],
+    "keywords": [
+        "hover",
+        "documentation",
+        "translation",
+        "悬浮翻译"
+    ],
+    "activationEvents": [
+        "onStartupFinished"
+    ],
+    "main": "./dist/extension",
+    "l10n": "./l10n",
+    "contributes": {
+        "configuration": {
+            "title": "SideRead",
+            "properties": {
+                "sideread.provider": {
+                    "type": "string",
+                    "enum": [
+                        "google",
+                        "bing",
+                        "myMemory",
+                        "openaiChat",
+                        "openaiResponses",
+                        "anthropicMessages"
+                    ],
+                    "enumItemLabels": [
+                        "%google%",
+                        "%bing%",
+                        "MyMemory",
+                        "OpenAI Chat Completions",
+                        "OpenAI Responses",
+                        "Claude (Anthropic Messages)"
+                    ],
+                    "default": "google",
+                    "scope": "window",
+                    "description": "%provider%"
+                },
+                "sideread.targetLanguage": {
+                    "type": "string",
+                    "default": "zh-CN",
+                    "scope": "window",
+                    "description": "%targetLanguage%"
+                }
+            }
+        },
+        "commands": [
+            {
+                "command": "sideread.translateSelection",
+                "title": "%translateSelection%",
+                "category": "SideRead",
+                "enablement": "editorHasSelection"
+            },
+            {
+                "command": "sideread.configureAI",
+                "category": "SideRead",
+                "title": "%configureAI%"
+            }
+        ],
+        "menus": {
+            "editor/context": [
+                {
+                    "command": "sideread.translateSelection",
+                    "when": "editorHasSelection",
+                    "group": "navigation@90"
+                }
+            ]
+        }
+    },
+    "scripts": {
+        "vscode:prepublish": "npm run package",
+        "webpack": "webpack --mode development",
+        "webpack-dev": "webpack --mode development --watch",
+        "package": "npm test && webpack --mode production --devtool hidden-source-map",
+        "test": "jest",
+        "test-compile": "tsc --noEmit -p .",
+        "format": "prettier --write \"{src,test}/**/*.{ts,js}\" \"*.js\"",
+        "format:check": "prettier --check \"{src,test}/**/*.{ts,js}\" \"*.js\"",
+        "lint": "eslint \"src/**/*.ts\" \"test/**/*.ts\"",
+        "lint:fix": "eslint \"src/**/*.ts\" \"test/**/*.ts\" --fix"
+    },
+    "dependencies": {
+        "bing-translate-api": "4.3.0",
+        "got": "11.8.6",
+        "marked": "^5.0.2"
+    },
+    "devDependencies": {
+        "@types/jest": "^29.5.12",
+        "@types/marked": "^4.3.0",
+        "@types/node": "^25.2.2",
+        "@types/vscode": "^1.92.0",
+        "@typescript-eslint/eslint-plugin": "^7.18.0",
+        "@typescript-eslint/parser": "^7.18.0",
+        "eslint": "^8.57.1",
+        "jest": "^29.7.0",
+        "prettier": "3.10.1",
+        "ts-jest": "^29.2.4",
+        "ts-loader": "^9.3.1",
+        "typescript": "^5.9.3",
+        "webpack": "^5.73.0",
+        "webpack-cli": "^4.10.0"
+    }
+}

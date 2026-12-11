@@ -1,0 +1,9 @@
+{
+    "description": "翻譯 VS Code 的暫留文件與選取的文字。",
+    "translateSelection": "翻譯選取的文字",
+    "provider": "用於翻譯暫留文件與選取文字的服務。使用 AI 前，請先執行「SideRead: 設定 AI 翻譯」。",
+    "google": "Google 翻譯",
+    "bing": "Bing 翻譯",
+    "targetLanguage": "暫留翻譯與選取文字翻譯的目標語言。預設譯為簡體中文（zh-CN）。可填寫其他語言代碼，例如 en 或 ja。",
+    "configureAI": "設定 AI 翻譯"
+}

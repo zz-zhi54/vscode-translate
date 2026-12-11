@@ -1,0 +1,9 @@
+{
+    "description": "Translate hover documentation and selected text in VS Code.",
+    "translateSelection": "Translate Selected Text",
+    "provider": "Service used to translate hover documentation and selected text. For AI services, first run SideRead: Configure AI Translation.",
+    "google": "Google Translate",
+    "bing": "Bing Translator",
+    "targetLanguage": "Target language for hover and selection translations. Defaults to Simplified Chinese (zh-CN). Enter another language tag, such as en or ja, to override it.",
+    "configureAI": "Configure AI Translation"
+}

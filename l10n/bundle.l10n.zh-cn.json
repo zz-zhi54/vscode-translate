@@ -1,0 +1,14 @@
+{
+    "The translation matches the original. You can change the target language in SideRead settings.": "译文与原文相同。可在 SideRead 设置中更改目标语言。",
+    "Translation failed: {0}": "翻译失败：{0}",
+    "Not configured": "未配置",
+    "Set up this provider with the SideRead: Configure AI Translation command.": "请先运行「SideRead: 配置 AI 翻译」来配置此翻译服务。",
+    "SideRead · Configure AI Translation": "SideRead · 配置 AI 翻译",
+    "Select a connection to configure or edit it": "选择一项以配置或修改连接",
+    "Enter an HTTP(S) API base URL, including the version prefix (for example /v1).": "请输入 HTTP(S) API 基础地址，包含版本前缀（例如 /v1）。",
+    "API base URL, including the version prefix (for example /v1)": "API 基础地址，包含版本前缀（例如 /v1）",
+    "Model ID served by this endpoint": "该服务使用的模型 ID",
+    "Enter a model ID.": "请输入模型 ID。",
+    "API key for {0} (optional for local services)": "{0} 的 API 密钥（本地服务可留空）",
+    "{0} saved. Select it in the SideRead provider setting to use it.": "已保存 {0}。在 SideRead 的翻译源设置中选择它即可使用。"
+}
