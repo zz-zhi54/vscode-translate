@@ -4,6 +4,8 @@ export const google: Translate = async (text, targetLanguage) => {
     const source = text.trim();
     if (!source) return text;
 
+    // 这个库用 Google 网页的种子和待译文本生成请求参数 tk。
+    // TODO：重新打包前，把 google-translate-token-with-mirror@1.3.1 加回项目依赖。
     const { get } = await import('google-translate-token-with-mirror');
     const token = await get(source, { tld: 'com', mirror: '' });
     const url = new URL('https://translate.google.com/translate_a/single');
