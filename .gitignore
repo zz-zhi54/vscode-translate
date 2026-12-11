@@ -3,4 +3,16 @@ dist/
 out/
 coverage/
 *.vsix
+*.tsbuildinfo
+*.log
+.vscode-test*/
+.idea/
+.env
+.env.*
+!.env.example
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/settings.json
+!.vscode/tasks.json
 .DS_Store
