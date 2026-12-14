@@ -11,15 +11,18 @@ export function resolveTargetLanguage(setting?: string) {
 export function cacheTranslations(provider: Translate): Translate {
     const recent = new Map<string, Promise<string>>();
     return async (text, targetLanguage) => {
-        const key = JSON.stringify([targetLanguage, text]);
-        const previous = recent.get(key);
-        if (previous) return previous;
+        const source = text.trim();
+        if (!source) return text;
 
-        const translation = provider(text, targetLanguage);
+        const key = JSON.stringify([targetLanguage, source]);
+        const translation = recent.get(key) ?? provider(source, targetLanguage);
+        // Reinsert hits so the first entry is always the least recently used.
+        recent.delete(key);
         recent.set(key, translation);
         if (recent.size > 512) recent.delete(recent.keys().next().value!);
         try {
-            return await translation;
+            const translated = await translation;
+            return text.replace(source, () => translated);
         } catch (error) {
             if (recent.get(key) === translation) recent.delete(key);
             throw error;
