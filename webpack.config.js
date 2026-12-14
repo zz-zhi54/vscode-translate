@@ -15,17 +15,6 @@ module.exports = {
     module: {
         rules: [
             { test: /\.ts$/, exclude: /node_modules/, loader: 'ts-loader' },
-            {
-                include: path.dirname(require.resolve('bing-translate-api')),
-                resolve: {
-                    alias: {
-                        got$: path.resolve(
-                            __dirname,
-                            'src/translation/providers/bingHttp.ts',
-                        ),
-                    },
-                },
-            },
         ],
     },
 };

@@ -1,4 +1,4 @@
-import { AiRequest, postJson } from '../ai';
+import { type AiRequest, postJson } from './translate';
 
 function authorization(key: string): Record<string, string> {
     return key ? { Authorization: `Bearer ${key}` } : {};

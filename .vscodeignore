@@ -1,5 +1,6 @@
 **/*
 !dist/extension.js
+!icon.png
 !THIRD_PARTY_NOTICES.md
 !package.json
 !package.nls*.json

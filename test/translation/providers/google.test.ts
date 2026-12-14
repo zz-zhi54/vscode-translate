@@ -1,5 +1,5 @@
-import { translateMarkdown } from '../src/hover/markdown';
-import { cacheTranslations } from '../src/translation/service';
+import { translateMarkdown } from '../../../src/features/hover/markdown';
+import { cacheTranslations } from '../../../src/translation/cache';
 
 beforeEach(() => {
     // Each test starts with a fresh extension window and no active cooldown.
@@ -25,7 +25,8 @@ function batchResponse(...parts: unknown[]) {
 }
 
 test('a 429 switches the whole hover to Google batch and shares cooldown and cache with selections', async () => {
-    const { google } = await import('../src/translation/providers/google');
+    const { google } =
+        await import('../../../src/translation/providers/google');
     const translate = cacheTranslations(google);
     const request = jest
         .spyOn(global, 'fetch')
@@ -70,7 +71,8 @@ test('a 429 switches the whole hover to Google batch and shares cooldown and cac
 });
 
 test('webapp signs the trimmed UTF-8 text and at is used only after another 429', async () => {
-    const { google } = await import('../src/translation/providers/google');
+    const { google } =
+        await import('../../../src/translation/providers/google');
     const request = jest
         .spyOn(global, 'fetch')
         .mockResolvedValueOnce(new Response(null, { status: 429 }))
@@ -109,7 +111,8 @@ test('webapp signs the trimmed UTF-8 text and at is used only after another 429'
 });
 
 test('when all four methods are limited, each respects its own Retry-After', async () => {
-    const { google } = await import('../src/translation/providers/google');
+    const { google } =
+        await import('../../../src/translation/providers/google');
     jest.setSystemTime(new Date('2026-12-14T08:00:00Z'));
     const request = jest
         .spyOn(global, 'fetch')
@@ -144,7 +147,8 @@ test('when all four methods are limited, each respects its own Retry-After', asy
 });
 
 test('a partial batch translation is not cached and the next request stays on batch', async () => {
-    const { google } = await import('../src/translation/providers/google');
+    const { google } =
+        await import('../../../src/translation/providers/google');
     const translate = cacheTranslations(google);
     const request = jest
         .spyOn(global, 'fetch')
@@ -158,4 +162,89 @@ test('a partial batch translation is not cached and the next request stays on ba
         '第一行\n第二行',
     );
     expect(request.mock.calls[2][0]).toBe(request.mock.calls[1][0]);
+});
+
+test('Google sends plain text to the web endpoint and joins all translated sentences', async () => {
+    const { google } =
+        await import('../../../src/translation/providers/google');
+    const request = jest.spyOn(global, 'fetch').mockResolvedValue(
+        Response.json({
+            sentences: [{ trans: 'Hello. ' }, { trans: 'Next.' }],
+        }),
+    );
+    expect(await google('  你好。下一句。 ', 'en')).toBe('  Hello. Next. ');
+    const [input, options] = request.mock.calls[0];
+    const url = new URL(input.toString());
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(url.origin + url.pathname).toBe(
+        'https://translate.googleapis.com/translate_a/single',
+    );
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+        client: 'gtx',
+        dt: 't',
+        dj: '1',
+    });
+    expect(options?.method).toBe('POST');
+    expect(Object.fromEntries(options?.body as URLSearchParams)).toEqual({
+        sl: 'auto',
+        tl: 'en',
+        q: '你好。下一句。',
+    });
+});
+
+test('Google sends long text in one body', async () => {
+    const { google } =
+        await import('../../../src/translation/providers/google');
+    const request = jest
+        .spyOn(global, 'fetch')
+        .mockResolvedValue(Response.json({ sentences: [{ trans: 'Done.' }] }));
+    const longText = '你好。'.repeat(1000);
+    await google(longText, 'en');
+    expect(request).toHaveBeenCalledTimes(1);
+    const [input, options] = request.mock.calls[0];
+    const url = new URL(input.toString());
+    expect(url.searchParams.has('q')).toBe(false);
+    expect(options?.method).toBe('POST');
+    expect((options?.body as URLSearchParams).get('q')).toBe(longText);
+});
+
+test('Google only switches endpoints on rate limits', async () => {
+    const { google } =
+        await import('../../../src/translation/providers/google');
+    const request = jest
+        .spyOn(global, 'fetch')
+        .mockResolvedValueOnce(new Response(null, { status: 503 }))
+        .mockResolvedValueOnce(
+            Response.json({ sentences: [{ trans: 'Hello' }, {}] }),
+        );
+    await expect(google('Test', 'ja')).rejects.toThrow('HTTP 503');
+    await expect(google('Test', 'ja')).rejects.toThrow('incomplete');
+    expect(request).toHaveBeenCalledTimes(2);
+});
+
+test('one Google request covers the entire hover and preserves each document’s Markdown', async () => {
+    const { google } =
+        await import('../../../src/translation/providers/google');
+    const docs = [
+        '```java\nclass App {}\n```',
+        'Read [the manual](https://example.org/docs) for `App`.',
+        'More **details**.',
+    ];
+    const request = jest.spyOn(global, 'fetch').mockResolvedValue(
+        Response.json({
+            sentences: [{ trans: '阅读\n手册\n了解\n更多\n详情' }],
+        }),
+    );
+    expect(
+        await translateMarkdown(docs, (text) => google(text, 'zh-CN')),
+    ).toEqual([
+        {
+            index: 1,
+            markdown: '阅读 [手册](https://example.org/docs) 了解 `App`.',
+        },
+        { index: 2, markdown: '更多 **详情**.' },
+    ]);
+    expect(request).toHaveBeenCalledTimes(1);
+    const body = request.mock.calls[0][1]?.body as URLSearchParams;
+    expect(body.get('q')).toBe('Read\nthe manual\nfor\nMore\ndetails');
 });

@@ -7,12 +7,10 @@ import {
     Uri,
 } from 'vscode';
 import { translateMarkdown } from './markdown';
-import { translationFailure, unchangedTranslation } from './messages';
+import type { Translator } from '../../translation/translator';
+import { translationFailure, unchangedTranslation } from '../messages';
 
-export function registerHover(
-    getTranslator: () => (text: string) => Promise<string>,
-    log: LogOutputChannel,
-) {
+export function registerHover(translate: Translator, log: LogOutputChannel) {
     const querying = new Set<string>();
     return languages.registerHoverProvider('*', {
         async provideHover(document, position, cancellation) {
@@ -53,7 +51,7 @@ export function registerHover(
             try {
                 const results = await translateMarkdown(
                     documents.map((doc) => doc.value),
-                    getTranslator(),
+                    translate,
                 );
                 if (!results || cancellation.isCancellationRequested) return;
                 const translations = results.map(({ index, markdown }) => {

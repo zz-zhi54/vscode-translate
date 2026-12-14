@@ -1,4 +1,4 @@
-import { AiRequest, postJson } from '../ai';
+import { type AiRequest, postJson } from './translate';
 
 export const anthropicMessages: AiRequest = async (
     { baseUrl, apiKey, model },

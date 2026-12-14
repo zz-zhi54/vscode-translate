@@ -1,4 +1,5 @@
 import { marked } from 'marked';
+import type { Translator } from '../../translation/translator';
 
 function escapeMarkdown(translated: string) {
     return translated
@@ -54,7 +55,7 @@ function renderMarkdown(
 
 export async function translateMarkdown(
     sources: string[],
-    translate: (text: string) => Promise<string>,
+    translate: Translator,
 ) {
     const documents = sources.map((source) => marked.lexer(source));
     const lines: string[] = [];

@@ -1,6 +1,9 @@
-import { l10n, SecretStorage, window } from 'vscode';
-import { AiConnection } from './translation/ai';
-import { aiProtocols, AiProtocol, profileKey } from './translation/aiProfiles';
+import { commands, l10n, window } from 'vscode';
+import type { AIProfiles } from '../../preferences/aiProfiles';
+import {
+    aiProtocols,
+    type AiProtocol,
+} from '../../translation/providers/ai/protocols';
 
 function validateBaseUrl(input: string) {
     try {
@@ -21,13 +24,16 @@ function validateBaseUrl(input: string) {
     );
 }
 
-export async function configureAI(secrets: SecretStorage) {
+export function registerConfigureAI(profiles: AIProfiles) {
+    return commands.registerCommand('sideread.configureAI', () =>
+        configureAI(profiles),
+    );
+}
+
+async function configureAI(profiles: AIProfiles) {
     const choices = await Promise.all(
         (Object.keys(aiProtocols) as AiProtocol[]).map(async (id) => {
-            const stored = await secrets.get(profileKey(id));
-            const profile: AiConnection | undefined = stored
-                ? JSON.parse(stored)
-                : undefined;
+            const profile = await profiles.get(id);
             return {
                 id,
                 label: aiProtocols[id].label,
@@ -43,11 +49,7 @@ export async function configureAI(secrets: SecretStorage) {
         matchOnDetail: true,
     });
     if (!choice) return;
-    const key = profileKey(choice.id);
-    const stored = await secrets.get(key);
-    const previous: AiConnection | undefined = stored
-        ? JSON.parse(stored)
-        : undefined;
+    const previous = await profiles.get(choice.id);
     const title = 'SideRead · ' + choice.label;
     const address = await window.showInputBox({
         title,
@@ -80,14 +82,11 @@ export async function configureAI(secrets: SecretStorage) {
         value: previous?.baseUrl === baseUrl ? previous.apiKey : '',
     });
     if (apiKey === undefined) return;
-    await secrets.store(
-        key,
-        JSON.stringify({
-            baseUrl,
-            model: model.trim(),
-            apiKey: apiKey.trim(),
-        } satisfies AiConnection),
-    );
+    await profiles.save(choice.id, {
+        baseUrl,
+        model: model.trim(),
+        apiKey: apiKey.trim(),
+    });
     void window.showInformationMessage(
         l10n.t(
             '{0} saved. Select it in the SideRead provider setting to use it.',

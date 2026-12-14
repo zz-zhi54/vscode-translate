@@ -1,8 +1,7 @@
-import type { Translate } from '../service';
+import type { TranslationProvider } from '../translator';
+import { splitSegments } from './segments';
 
-import { splitSegments } from '../segments';
-
-export const myMemory: Translate = async (text, targetLanguage) => {
+export const myMemory: TranslationProvider = async (text, targetLanguage) => {
     const pieces: string[] = [];
     for (const segment of splitSegments(text, 500, Buffer.byteLength)) {
         const source = segment.trim();
