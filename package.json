@@ -1,6 +1,7 @@
 {
     "name": "sideread",
     "displayName": "SideRead",
+    "icon": "icon.png",
     "description": "%description%",
     "version": "4.0.2",
     "publisher": "zz-zhi54",
