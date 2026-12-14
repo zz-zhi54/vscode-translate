@@ -1,4 +1,3 @@
-import { get as getWebToken } from 'google-translate-token-with-mirror';
 import { translateMarkdown } from '../src/hover/markdown';
 import { myMemory } from '../src/translation/providers/myMemory';
 import { google } from '../src/translation/providers/google';
@@ -7,9 +6,6 @@ import {
     resolveTargetLanguage,
 } from '../src/translation/service';
 
-jest.mock('google-translate-token-with-mirror', () => ({
-    get: jest.fn(async () => ({ name: 'tk', value: 'fixture-token' })),
-}));
 afterEach(() => jest.restoreAllMocks());
 
 test.each([
@@ -31,36 +27,33 @@ test('Google sends plain text to the web endpoint and joins all translated sente
     expect(await google('  你好。下一句。 ', 'en')).toBe('  Hello. Next. ');
     const [input, options] = request.mock.calls[0];
     const url = new URL(input.toString());
-    expect(getWebToken).toHaveBeenCalledWith('你好。下一句。', {
-        tld: 'com',
-        mirror: '',
+    expect(request).toHaveBeenCalledTimes(1);
+    expect(url.origin + url.pathname).toBe(
+        'https://translate.google.com/translate_a/single',
+    );
+    expect(Object.fromEntries(url.searchParams)).toEqual({
+        client: 'at',
+        dt: 't',
+        dj: '1',
     });
-    expect(url.hostname).toBe('translate.google.com');
-    expect(url.searchParams.get('tl')).toBe('en');
-    expect(url.searchParams.get('sl')).toBe('auto');
-    expect(options?.method ?? 'GET').toBe('GET');
-    expect(url.searchParams.get('tk')).toBe('fixture-token');
-    expect(url.searchParams.get('q')).toBe('你好。下一句。');
+    expect(options?.method).toBe('POST');
+    expect(Object.fromEntries(options?.body as URLSearchParams)).toEqual({
+        sl: 'auto',
+        tl: 'en',
+        q: '你好。下一句。',
+    });
 });
 
-test('Google stops if token acquisition fails and sends long text in one body', async () => {
+test('Google sends long text in one body', async () => {
     const request = jest
         .spyOn(global, 'fetch')
         .mockResolvedValue(Response.json({ sentences: [{ trans: 'Done.' }] }));
-    jest.mocked(getWebToken).mockRejectedValueOnce(
-        new Error('homepage offline'),
-    );
-    await expect(google('Read the manual.', 'en')).rejects.toThrow(
-        'homepage offline',
-    );
-    expect(request).not.toHaveBeenCalled();
     const longText = '你好。'.repeat(1000);
     await google(longText, 'en');
     expect(request).toHaveBeenCalledTimes(1);
     const [input, options] = request.mock.calls[0];
     const url = new URL(input.toString());
     expect(url.searchParams.has('q')).toBe(false);
-    expect(url.searchParams.get('tk')).toBe('fixture-token');
     expect(options?.method).toBe('POST');
     expect((options?.body as URLSearchParams).get('q')).toBe(longText);
 });
@@ -96,10 +89,8 @@ test('one Google request covers the entire hover and preserves each document’s
         { index: 2, markdown: '更多 **详情**.' },
     ]);
     expect(request).toHaveBeenCalledTimes(1);
-    const url = new URL(request.mock.calls[0][0].toString());
-    expect(url.searchParams.get('q')).toBe(
-        'Read\nthe manual\nfor\nMore\ndetails',
-    );
+    const body = request.mock.calls[0][1]?.body as URLSearchParams;
+    expect(body.get('q')).toBe('Read\nthe manual\nfor\nMore\ndetails');
 });
 
 test('code-only hover skips translation and identical prose yields the unchanged status', async () => {

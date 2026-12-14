@@ -10,7 +10,7 @@ Choose the service in `sideread.provider`. Google, Bing and MyMemory work withou
 
 When VS Code has a proxy configured, SideRead uses the extension host’s proxy support. For a local desktop window, a system TUN handles connections according to its routing rules. You can also set `http.proxy` in VS Code to use an explicit proxy.
 
-- **Google Translate** (default) uses the same web token library as Comment Translate. The library checks the Google Translate homepage for a token seed when needed and derives a token for the supplied text. SideRead sends the token with the translation request. The web endpoint may rate-limit requests or change. If a request fails, the original hover remains available and the SideRead output channel records the error.
+- **Google Translate** (default) sends the text in a single POST request to the Google Translate web endpoint. The endpoint may rate-limit requests or change. If a request fails, the original hover remains available and the SideRead output channel records the error.
 - **Bing Translator** uses the Bing website through [bing-translate-api](https://github.com/plainheart/bing-translate-api).
 - **MyMemory** allows 5,000 characters per day anonymously and states that it stores submitted segments long term. [Usage limits](https://mymemory.translated.net/doc/usagelimits.php) · [Privacy terms](https://mymemory.translated.net/terms-and-conditions)
 
