@@ -1,5 +1,5 @@
 import { commands, window, workspace } from 'vscode';
-import { registerSelectionTranslation } from '../src/selection/register';
+import { registerSelectionTranslation } from '../../src/features/selection/register';
 
 jest.mock(
     'vscode',
@@ -45,7 +45,7 @@ function setup() {
                 finish = resolve;
             }),
     );
-    registerSelectionTranslation(() => translate);
+    registerSelectionTranslation(translate);
     const [, run] = jest.mocked(commands.registerCommand).mock.calls[0];
     return { editor, translate, run, finish: (value: string) => finish(value) };
 }

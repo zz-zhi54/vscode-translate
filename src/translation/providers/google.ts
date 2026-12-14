@@ -1,4 +1,4 @@
-import type { Translate } from '../service';
+import type { TranslationProvider } from '../translator';
 
 function post(url: string, fields: Record<string, string>) {
     return fetch(url, {
@@ -103,7 +103,7 @@ const endpoints = [
     singleEndpoint('at'),
 ];
 
-export const google: Translate = async (text, targetLanguage) => {
+export const google: TranslationProvider = async (text, targetLanguage) => {
     const source = text.trim();
     if (!source) return text;
 

@@ -22,4 +22,8 @@ SideRead appends `/chat/completions`, `/responses`, or `/messages` to the base U
 
 Run `npm ci`, then press F5 to start the Extension Development Host. Use `npm test` for tests and `npm run package` for the production build.
 
-The hover feature in `src/hover` collects VS Code documentation and preserves its Markdown. Entry points call a plain-text translation function with text and a target language. Providers in `src/translation/providers` implement that function independently of VS Code. The extension wires the provider, translation cache, and hover feature together in `src/extension.ts`.
+The extension entry point in `src/extension.ts` connects three modules.
+
+- `src/features` handles hover documentation, selected text and AI configuration. Only the hover feature extracts and restores Markdown.
+- `src/preferences` reads VS Code settings and stores AI connections in SecretStorage.
+- `src/translation` provides a shared `translate(text)` function. It reads the injected settings on each request and reuses a cache per provider. Changing an AI connection resets its cache. Providers have no VS Code dependency.

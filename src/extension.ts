@@ -1,43 +1,22 @@
-import { commands, ExtensionContext, window, workspace } from 'vscode';
-import { configureAI } from './configureAI';
-import { configuredAI } from './translation/aiProfiles';
-import { registerHover } from './hover/register';
-import { registerSelectionTranslation } from './selection/register';
-import { bing } from './translation/providers/bing';
-import { google } from './translation/providers/google';
-import { myMemory } from './translation/providers/myMemory';
-import {
-    cacheTranslations,
-    resolveTargetLanguage,
-} from './translation/service';
+import { ExtensionContext, window } from 'vscode';
+import { registerConfigureAI } from './features/ai/configure';
+import { registerHover } from './features/hover/register';
+import { registerSelectionTranslation } from './features/selection/register';
+import { createAIProfiles } from './preferences/aiProfiles';
+import { getSettings } from './preferences/settings';
+import { createTranslator } from './translation/translator';
 
 export function activate(context: ExtensionContext) {
     const output = window.createOutputChannel('SideRead', { log: true });
-    const providers = {
-        bing: cacheTranslations(bing),
-        myMemory: cacheTranslations(myMemory),
-        google: cacheTranslations(google),
-        openaiChat: configuredAI('openaiChat', context.secrets),
-        openaiResponses: configuredAI('openaiResponses', context.secrets),
-        anthropicMessages: configuredAI('anthropicMessages', context.secrets),
-    };
-    function getTranslator() {
-        const settings = workspace.getConfiguration('sideread');
-        const provider = settings.get<keyof typeof providers>(
-            'provider',
-            'google',
-        );
-        const target = resolveTargetLanguage(
-            settings.get<string>('targetLanguage'),
-        );
-        return (text: string) => providers[provider](text, target);
-    }
+    const profiles = createAIProfiles(context.secrets);
+    const translate = createTranslator({
+        getSettings,
+        getAIProfile: profiles.require,
+    });
     context.subscriptions.push(
         output,
-        commands.registerCommand('sideread.configureAI', () =>
-            configureAI(context.secrets),
-        ),
-        registerHover(getTranslator, output),
-        registerSelectionTranslation(getTranslator),
+        registerConfigureAI(profiles),
+        registerHover(translate, output),
+        registerSelectionTranslation(translate),
     );
 }

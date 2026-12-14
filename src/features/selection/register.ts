@@ -7,11 +7,10 @@ import {
     window,
     workspace,
 } from 'vscode';
-import { translationFailure, unchangedTranslation } from '../hover/messages';
+import type { Translator } from '../../translation/translator';
+import { translationFailure, unchangedTranslation } from '../messages';
 
-export function registerSelectionTranslation(
-    getTranslator: () => (text: string) => Promise<string>,
-) {
+export function registerSelectionTranslation(translate: Translator) {
     const decoration = window.createTextEditorDecorationType({});
     let active: { editor: TextEditor; selection: Selection } | undefined;
 
@@ -34,7 +33,7 @@ export function registerSelectionTranslation(
             const version = editor.document.version;
             let hoverMessage: MarkdownString;
             try {
-                const translated = await getTranslator()(text);
+                const translated = await translate(text);
                 hoverMessage =
                     translated === text
                         ? unchangedTranslation()

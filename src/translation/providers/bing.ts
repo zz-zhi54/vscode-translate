@@ -1,5 +1,5 @@
-import type { Translate } from '../service';
-import { splitSegments } from '../segments';
+import type { TranslationProvider } from '../translator';
+import { splitSegments } from './segments';
 
 const variants = new Set([
     'en-GB',
@@ -40,7 +40,7 @@ async function translateBatch(url: URL, sources: string[]): Promise<string[]> {
     });
 }
 
-export const bing: Translate = async (text, targetLanguage) => {
+export const bing: TranslationProvider = async (text, targetLanguage) => {
     const url = new URL('https://edge.microsoft.com/translate/translatetext');
     url.searchParams.set('from', '');
     url.searchParams.set('to', bingLanguage(targetLanguage));

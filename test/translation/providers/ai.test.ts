@@ -1,13 +1,9 @@
-import { configuredAI, aiProtocols } from '../src/translation/aiProfiles';
-import { translateWithAI } from '../src/translation/ai';
+import { aiProtocols } from '../../../src/translation/providers/ai/protocols';
+import { createAIProvider } from '../../../src/translation/providers/ai/translate';
 import {
     openaiChat,
     openaiResponses,
-} from '../src/translation/providers/openai';
-
-jest.mock('vscode', () => ({ l10n: { t: (message: string) => message } }), {
-    virtual: true,
-});
+} from '../../../src/translation/providers/ai/openai';
 
 const connection = {
     baseUrl: 'https://example.test/proxy/v1',
@@ -56,9 +52,9 @@ test.each([
         const fetchMock = jest
             .spyOn(global, 'fetch')
             .mockResolvedValue(Response.json(response));
-        const translate = translateWithAI(
+        const translate = createAIProvider(
             aiProtocols[protocol].request,
-            connection,
+            async () => connection,
         );
         expect(await translate(' ' + content + ' ', 'zh-CN')).toBe(' 译文 ');
         const [url, options] = fetchMock.mock.calls[0];
@@ -112,13 +108,16 @@ test('refusals, incomplete output and authentication errors do not become transl
             new Response('credential error', { status: 401 }),
         );
     await expect(
-        translateWithAI(openaiChat, connection)(content, 'en'),
+        createAIProvider(openaiChat, async () => connection)(content, 'en'),
     ).rejects.toThrow('complete translation');
     await expect(
-        translateWithAI(openaiResponses, connection)(content, 'en'),
+        createAIProvider(openaiResponses, async () => connection)(
+            content,
+            'en',
+        ),
     ).rejects.toThrow('complete');
     await expect(
-        translateWithAI(openaiChat, connection)(content, 'en'),
+        createAIProvider(openaiChat, async () => connection)(content, 'en'),
     ).rejects.toThrow('HTTP 401');
 });
 
@@ -126,24 +125,30 @@ test('AI cache follows the saved connection and works with keyless local models'
     const fetchMock = jest
         .spyOn(global, 'fetch')
         .mockImplementation(async () => Response.json(chatReply));
-    let stored: string | undefined;
-    const secrets = { get: async () => stored };
-    const translate = configuredAI('openaiChat', secrets);
-    await expect(translate(content, 'fr')).rejects.toThrow(
-        'Configure AI Translation',
-    );
-    expect(fetchMock).not.toHaveBeenCalled();
-    stored = JSON.stringify({ ...connection, apiKey: '' });
+    let profile = { ...connection, apiKey: '' };
+    const translate = createAIProvider(openaiChat, async () => ({
+        ...profile,
+    }));
     await translate(content, 'fr');
     await translate(content, 'fr');
     expect(fetchMock).toHaveBeenCalledTimes(1);
     expect(
         new Headers(fetchMock.mock.calls[0][1]?.headers).has('authorization'),
     ).toBe(false);
-    stored = JSON.stringify({ ...connection, model: 'other-model' });
+    profile = { ...profile, model: 'other-model' };
     await translate(content, 'fr');
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(JSON.parse(String(fetchMock.mock.calls[1][1]?.body)).model).toBe(
         'other-model',
+    );
+    profile = { ...profile, apiKey: 'new-fixture-key' };
+    await translate(content, 'fr');
+    expect(
+        new Headers(fetchMock.mock.calls[2][1]?.headers).get('authorization'),
+    ).toBe('Bearer new-fixture-key');
+    profile = { ...profile, baseUrl: 'https://other.test/v1' };
+    await translate(content, 'fr');
+    expect(fetchMock.mock.calls[3][0]).toBe(
+        'https://other.test/v1/chat/completions',
     );
 });

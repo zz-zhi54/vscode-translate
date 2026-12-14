@@ -1,10 +1,12 @@
-import { window, SecretStorage } from 'vscode';
-import { configureAI } from '../src/configureAI';
+import { commands, window } from 'vscode';
+import { registerConfigureAI } from '../../src/features/ai/configure';
+import { createAIProfiles } from '../../src/preferences/aiProfiles';
 
 jest.mock(
     'vscode',
     () => ({
         l10n: { t: (message: string) => message },
+        commands: { registerCommand: jest.fn() },
         window: {
             showQuickPick: jest.fn(),
             showInputBox: jest.fn(),
@@ -24,6 +26,8 @@ test('changing the endpoint never prefills the old key and cancellation keeps th
         get: jest.fn().mockResolvedValue(JSON.stringify(previous)),
         store: jest.fn(),
     };
+    registerConfigureAI(createAIProfiles(secrets));
+    const [, run] = jest.mocked(commands.registerCommand).mock.calls[0];
     const pick = jest.mocked(window.showQuickPick) as jest.Mock;
     pick.mockResolvedValue({
         id: 'openaiResponses',
@@ -34,14 +38,14 @@ test('changing the endpoint never prefills the old key and cancellation keeps th
         .mockResolvedValueOnce('https://new.example/v1/')
         .mockResolvedValueOnce('new-model')
         .mockResolvedValueOnce(undefined);
-    await configureAI(secrets as unknown as SecretStorage);
+    await run();
     expect(input.mock.calls[2][0]).toMatchObject({ password: true, value: '' });
     expect(secrets.store).not.toHaveBeenCalled();
     input
         .mockResolvedValueOnce('https://new.example/v1/')
         .mockResolvedValueOnce('new-model')
         .mockResolvedValueOnce('new-fixture-key');
-    await configureAI(secrets as unknown as SecretStorage);
+    await run();
     expect(secrets.store).toHaveBeenCalledWith(
         'sideread.ai.openaiResponses',
         JSON.stringify({
@@ -66,9 +70,11 @@ test('opening the picker shows stored models and URLs without exposing keys or c
                 : undefined,
         store: jest.fn(),
     };
+    registerConfigureAI(createAIProfiles(secrets));
+    const [, run] = jest.mocked(commands.registerCommand).mock.calls[0];
     const pick = jest.mocked(window.showQuickPick) as jest.Mock;
     pick.mockResolvedValue(undefined);
-    await configureAI(secrets as unknown as SecretStorage);
+    await run();
     const [items] = pick.mock.calls[0];
     expect(items).toContainEqual({
         id: 'openaiResponses',

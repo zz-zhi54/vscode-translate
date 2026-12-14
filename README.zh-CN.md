@@ -33,4 +33,8 @@ SideRead 会根据协议自动在基础地址后追加 `/chat/completions`、`/r
 
 运行 `npm ci` 安装依赖，然后在 VS Code 中按 F5 启动扩展开发宿主。运行 `npm test` 执行测试，运行 `npm run package` 构建生产版本。
 
-`src/hover` 负责收集 VS Code 的悬浮文档并保留 Markdown 格式。悬浮翻译和选中翻译都将纯文本及目标语言传给翻译函数。各翻译源在 `src/translation/providers` 中独立实现，不依赖 VS Code。扩展入口 `src/extension.ts` 将翻译源、缓存和两个翻译入口连接起来。
+扩展入口 `src/extension.ts` 负责连接三个模块。
+
+- `src/features` 负责悬浮翻译、选中翻译和 AI 配置交互。只有悬浮翻译需要提取和还原 Markdown。
+- `src/preferences` 负责读取 VS Code 设置，通过 SecretStorage 读写 AI 连接。
+- `src/translation` 提供两个翻译入口共用的 `translate(text)` 函数。每次翻译都通过注入的函数读取最新设置，各翻译源独立缓存，AI 连接变化后重建对应缓存。该模块不依赖 VS Code。

@@ -1,14 +1,8 @@
-// Both providers and feature entry points exchange plain text and BCP 47 language tags.
-export type Translate = (
-    text: string,
-    targetLanguage: string,
-) => Promise<string>;
+import type { TranslationProvider } from './translator';
 
-export function resolveTargetLanguage(setting?: string) {
-    return setting?.trim() || 'zh-CN';
-}
-
-export function cacheTranslations(provider: Translate): Translate {
+export function cacheTranslations(
+    provider: TranslationProvider,
+): TranslationProvider {
     const recent = new Map<string, Promise<string>>();
     return async (text, targetLanguage) => {
         const source = text.trim();

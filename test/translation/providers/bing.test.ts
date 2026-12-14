@@ -1,5 +1,5 @@
-import { translateMarkdown } from '../src/hover/markdown';
-import { bing } from '../src/translation/providers/bing';
+import { translateMarkdown } from '../../../src/features/hover/markdown';
+import { bing } from '../../../src/translation/providers/bing';
 
 afterEach(() => {
     jest.restoreAllMocks();
