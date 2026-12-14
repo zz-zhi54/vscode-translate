@@ -1,0 +1,29 @@
+name: Check release tag
+run-name: ${{ github.ref_name }}
+
+on:
+  push:
+    tags: ['v[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+jobs:
+  tag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Only accept new tags
+        if: ${{ !github.event.created || github.event.deleted }}
+        run: |
+          echo "::error::A release requires a new tag."
+          exit 1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Match the extension version
+        run: |
+          expected="v$(jq -r .version package.json)"
+          if [[ "$GITHUB_REF_NAME" != "$expected" ]]; then
+            echo "::error::Expected $expected from package.json."
+            exit 1
+          fi
