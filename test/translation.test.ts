@@ -29,10 +29,10 @@ test('Google sends plain text to the web endpoint and joins all translated sente
     const url = new URL(input.toString());
     expect(request).toHaveBeenCalledTimes(1);
     expect(url.origin + url.pathname).toBe(
-        'https://translate.google.com/translate_a/single',
+        'https://translate.googleapis.com/translate_a/single',
     );
     expect(Object.fromEntries(url.searchParams)).toEqual({
-        client: 'at',
+        client: 'gtx',
         dt: 't',
         dj: '1',
     });
@@ -58,14 +58,16 @@ test('Google sends long text in one body', async () => {
     expect((options?.body as URLSearchParams).get('q')).toBe(longText);
 });
 
-test('Google reports rate limits and incomplete responses', async () => {
-    jest.spyOn(global, 'fetch')
-        .mockResolvedValueOnce(new Response(null, { status: 429 }))
+test('Google only switches endpoints on rate limits', async () => {
+    const request = jest
+        .spyOn(global, 'fetch')
+        .mockResolvedValueOnce(new Response(null, { status: 503 }))
         .mockResolvedValueOnce(
             Response.json({ sentences: [{ trans: 'Hello' }, {}] }),
         );
-    await expect(google('Test', 'ja')).rejects.toThrow('429');
+    await expect(google('Test', 'ja')).rejects.toThrow('HTTP 503');
     await expect(google('Test', 'ja')).rejects.toThrow('incomplete');
+    expect(request).toHaveBeenCalledTimes(2);
 });
 
 test('one Google request covers the entire hover and preserves each document’s Markdown', async () => {

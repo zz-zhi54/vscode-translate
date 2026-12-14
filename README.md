@@ -12,7 +12,7 @@ Hover and selection translations share an in-memory cache for the current window
 
 When VS Code has a proxy configured, SideRead uses the extension host’s proxy support. For a local desktop window, a system TUN handles connections according to its routing rules. You can also set `http.proxy` in VS Code to use an explicit proxy.
 
-- **Google Translate** (default) sends the text in a single POST request to the Google Translate web endpoint. The endpoint may rate-limit requests or change. If a request fails, the original hover remains available and the SideRead output channel records the error.
+- **Google Translate** (default) sends text to `translate.googleapis.com` (`gtx`). On HTTP 429, SideRead tries Google's other translation methods at `translate.google.com` in order — batch, `webapp`, then `at`. Each rate-limited method pauses for the time Google specifies or five minutes if none is specified. If all four are paused, cached translations remain available. You can check the SideRead output channel for hover errors.
 - **Bing Translator** uses the Bing website through [bing-translate-api](https://github.com/plainheart/bing-translate-api).
 - **MyMemory** allows 5,000 characters per day anonymously and states that it stores submitted segments long term. [Usage limits](https://mymemory.translated.net/doc/usagelimits.php) · [Privacy terms](https://mymemory.translated.net/terms-and-conditions)
 
