@@ -6,7 +6,9 @@ To translate a word or passage directly, select it in the editor, right-click an
 
 SideRead shows its commands and prompts in the VS Code display language (English, Simplified Chinese, or Traditional Chinese). Hover and selection translations default to Simplified Chinese (`zh-CN`) in every display language. To choose another target, set `sideread.targetLanguage` to a language tag such as `en`, `zh-TW`, or `ja`. Clear the setting to restore the default.
 
-Choose the service in `sideread.provider`. Google, Bing and MyMemory work without an API key. The selected service receives the hover prose or the text you explicitly select for translation. SideRead sends the prose from each hover together. Providers with input limits split long text into chunks. Repeated translations are cached separately for each provider and target language during the session.
+Choose the service in `sideread.provider`. Google, Bing and MyMemory work without an API key. The selected service receives the hover prose or the text you explicitly select for translation. SideRead sends the prose from each hover together. Providers with input limits split long text into chunks.
+
+Hover and selection translations share an in-memory cache for the current window session. Each provider keeps the 512 most recently used translations. Repeating the same text and target language reuses the translation, even if the leading or trailing whitespace differs.
 
 When VS Code has a proxy configured, SideRead uses the extension host’s proxy support. For a local desktop window, a system TUN handles connections according to its routing rules. You can also set `http.proxy` in VS Code to use an explicit proxy.
 
