@@ -97,8 +97,6 @@
         "lint:fix": "eslint \"src/**/*.ts\" \"test/**/*.ts\" --fix"
     },
     "dependencies": {
-        "bing-translate-api": "4.3.0",
-        "got": "11.8.6",
         "marked": "^5.0.2"
     },
     "devDependencies": {
