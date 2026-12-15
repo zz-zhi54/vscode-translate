@@ -1,76 +1,102 @@
+import { randomUUID } from 'node:crypto';
 import {
     commands,
     Disposable,
-    MarkdownString,
     Selection,
     TextEditor,
+    ViewColumn,
+    WebviewPanel,
     window,
-    workspace,
 } from 'vscode';
 import type { Translator } from '../../translation/translator';
 import { translationFailure, unchangedTranslation } from '../messages';
 
-export function registerSelectionTranslation(translate: Translator) {
-    const decoration = window.createTextEditorDecorationType({});
-    let active: { editor: TextEditor; selection: Selection } | undefined;
+function resultHtml(text: string) {
+    // Provider responses and error messages are plain text, never trusted markup.
+    const content = text
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;');
+    const nonce = randomUUID();
+    return `<!doctype html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-${nonce}'">
+    <style nonce="${nonce}">
+        main {
+            max-width: 70ch;
+            margin: 1.25em auto;
+            font-size: var(--vscode-editor-font-size);
+            line-height: 1.65;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+    </style>
+</head>
+<body><main dir="auto">${content}</main></body>
+</html>`;
+}
 
-    function clear() {
-        active?.editor.setDecorations(decoration, []);
-        active = undefined;
+export function registerSelectionTranslation(translate: Translator) {
+    let panel: WebviewPanel | undefined;
+    let pending: { editor: TextEditor; selection: Selection } | undefined;
+
+    function cancelPending() {
+        pending = undefined;
+    }
+
+    function showResult(text: string) {
+        if (!panel) {
+            panel = window.createWebviewPanel(
+                'sideread.selection',
+                'SideRead',
+                { viewColumn: ViewColumn.Beside, preserveFocus: true },
+                { localResourceRoots: [] },
+            );
+            panel.onDidDispose(() => {
+                panel = undefined;
+                cancelPending();
+            });
+        } else if (!panel.visible) {
+            panel.reveal(ViewColumn.Beside, true);
+        }
+        panel.webview.html = resultHtml(text);
     }
 
     return Disposable.from(
-        decoration,
+        new Disposable(() => {
+            cancelPending();
+            panel?.dispose();
+        }),
         commands.registerCommand('sideread.translateSelection', async () => {
             const editor = window.activeTextEditor;
             if (!editor || editor.selection.isEmpty) return;
             const selection = editor.selection;
             const text = editor.document.getText(selection);
             if (!text.trim()) return;
-            clear();
             const request = { editor, selection };
-            active = request;
+            pending = request;
             const version = editor.document.version;
-            let hoverMessage: MarkdownString;
+            let result: string;
             try {
                 const translated = await translate(text);
-                hoverMessage =
-                    translated === text
-                        ? unchangedTranslation()
-                        : new MarkdownString().appendText(translated);
+                result =
+                    translated === text ? unchangedTranslation() : translated;
             } catch (error) {
-                hoverMessage = translationFailure(error);
+                result = translationFailure(error);
             }
-            // The user may have edited, switched editors or requested another translation.
-            if (
-                active !== request ||
-                window.activeTextEditor !== editor ||
-                editor.document.version !== version ||
-                !selection.isEqual(editor.selection)
-            )
-                return;
-            editor.setDecorations(decoration, [
-                {
-                    range: selection,
-                    hoverMessage,
-                },
-            ]);
-            await commands.executeCommand('editor.action.showHover');
+            if (pending !== request) return;
+            pending = undefined;
+            if (editor.document.version === version) showResult(result);
         }),
-        window.onDidChangeActiveTextEditor(clear),
+        window.onDidChangeActiveTextEditor(cancelPending),
         window.onDidChangeTextEditorSelection((event) => {
             if (
-                active?.editor === event.textEditor &&
-                !active.selection.isEqual(event.selections[0])
+                pending?.editor === event.textEditor &&
+                !pending.selection.isEqual(event.selections[0])
             )
-                clear();
-        }),
-        workspace.onDidChangeTextDocument((event) => {
-            if (
-                active?.editor.document === event.document &&
-                event.contentChanges.length
-            )
-                clear();
+                cancelPending();
         }),
     );
 }

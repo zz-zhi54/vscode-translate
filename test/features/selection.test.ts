@@ -1,4 +1,4 @@
-import { commands, window, workspace } from 'vscode';
+import { commands, ViewColumn, window } from 'vscode';
 import { registerSelectionTranslation } from '../../src/features/selection/register';
 
 jest.mock(
@@ -7,21 +7,16 @@ jest.mock(
         l10n: {
             t: (message: string, detail = '') => message.replace('{0}', detail),
         },
-        commands: { registerCommand: jest.fn(), executeCommand: jest.fn() },
-        Disposable: { from: jest.fn() },
-        MarkdownString: class {
-            value = '';
-            appendText(text: string) {
-                this.value = text;
-                return this;
-            }
+        commands: { registerCommand: jest.fn() },
+        Disposable: class {
+            static from = jest.fn();
         },
+        ViewColumn: { Beside: -2 },
         window: {
-            createTextEditorDecorationType: jest.fn(() => ({})),
+            createWebviewPanel: jest.fn(),
             onDidChangeActiveTextEditor: jest.fn(),
             onDidChangeTextEditorSelection: jest.fn(),
         },
-        workspace: { onDidChangeTextDocument: jest.fn() },
     }),
     { virtual: true },
 );
@@ -36,8 +31,18 @@ function setup() {
         getText: jest.fn(() => 'First line\nSecond line'),
         version: 1,
     };
-    const editor = { document, selection, setDecorations: jest.fn() };
+    const editor = { document, selection };
     Object.assign(window, { activeTextEditor: editor });
+    const panel = {
+        webview: { html: '' },
+        visible: true,
+        reveal: jest.fn(),
+        onDidDispose: jest.fn(),
+    };
+    const createPanel = jest.mocked(window.createWebviewPanel);
+    createPanel.mockReturnValue(
+        panel as unknown as import('vscode').WebviewPanel,
+    );
     let finish!: (value: string) => void;
     const translate = jest.fn(
         () =>
@@ -47,51 +52,67 @@ function setup() {
     );
     registerSelectionTranslation(translate);
     const [, run] = jest.mocked(commands.registerCommand).mock.calls[0];
-    return { editor, translate, run, finish: (value: string) => finish(value) };
+    return {
+        editor,
+        panel,
+        createPanel,
+        translate,
+        run,
+        finish: (value: string) => finish(value),
+    };
 }
 
-test('translates the entire primary selection and opens its native hover', async () => {
-    const { editor, translate, run, finish } = setup();
+test('shows the full selection as plain text beside the editor without taking focus', async () => {
+    const { translate, run, finish, panel, createPanel } = setup();
     const pending = run();
     expect(translate).toHaveBeenCalledWith('First line\nSecond line');
-    finish('两行文本');
+    finish('第一行\n<script>alert(1)</script> & 第二行');
     await pending;
-    expect(editor.setDecorations).toHaveBeenCalledWith(expect.anything(), [
-        {
-            range: editor.selection,
-            hoverMessage: expect.objectContaining({ value: '两行文本' }),
-        },
-    ]);
-    expect(commands.executeCommand).toHaveBeenCalledWith(
-        'editor.action.showHover',
+    expect(createPanel).toHaveBeenCalledWith(
+        'sideread.selection',
+        'SideRead',
+        { viewColumn: ViewColumn.Beside, preserveFocus: true },
+        { localResourceRoots: [] },
+    );
+    expect(panel.webview.html).toContain(
+        '第一行\n&lt;script&gt;alert(1)&lt;/script&gt; &amp; 第二行',
     );
 });
 
-test('a late result cannot reopen the hover after the document changes', async () => {
-    const { editor, run, finish } = setup();
+test('a late result cannot open a panel after the document changes', async () => {
+    const { editor, run, finish, createPanel } = setup();
     const pending = run();
     editor.document.version++;
-    const [onChange] = jest.mocked(workspace.onDidChangeTextDocument).mock
-        .calls[0];
-    onChange({
-        document: editor.document,
-        contentChanges: [{}],
-    } as unknown as import('vscode').TextDocumentChangeEvent);
     finish('过期的译文');
     await pending;
-    expect(commands.executeCommand).not.toHaveBeenCalled();
+    expect(createPanel).not.toHaveBeenCalled();
 });
 
-test('identical text has a visible status and provider errors appear in the selection hover', async () => {
-    const { editor, translate, run } = setup();
+test('the newest request wins and closing the panel cancels any pending update', async () => {
+    const { run, translate, finish, panel, createPanel } = setup();
+    const first = run();
+    translate.mockResolvedValueOnce('新译文');
+    await run();
+    finish('旧译文');
+    await first;
+    expect(panel.webview.html).toContain('新译文');
+    const update = run();
+    panel.onDidDispose.mock.calls[0][0]();
+    finish('关闭后返回');
+    await update;
+    expect(createPanel).toHaveBeenCalledTimes(1);
+    expect(panel.webview.html).toContain('新译文');
+});
+
+test('reuses the panel for identical text and provider errors, revealing it when hidden', async () => {
+    const { editor, translate, run, panel, createPanel } = setup();
     translate.mockResolvedValueOnce(editor.document.getText());
     await run();
-    expect(
-        editor.setDecorations.mock.lastCall?.[1][0].hoverMessage.value,
-    ).toContain('matches the original');
+    expect(panel.webview.html).toContain('matches the original');
+    panel.visible = false;
     translate.mockRejectedValueOnce(new Error('HTTP 429'));
     await run();
-    expect(editor.setDecorations.mock.lastCall?.[1][0].hoverMessage.value).toBe(
-        'Translation failed: HTTP 429',
-    );
+    expect(createPanel).toHaveBeenCalledTimes(1);
+    expect(panel.reveal).toHaveBeenCalledWith(ViewColumn.Beside, true);
+    expect(panel.webview.html).toContain('Translation failed: HTTP 429');
 });

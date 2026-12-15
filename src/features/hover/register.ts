@@ -60,7 +60,11 @@ export function registerHover(translate: Translator, log: LogOutputChannel) {
                     return result;
                 });
                 return new Hover(
-                    translations.length ? translations : unchangedTranslation(),
+                    translations.length
+                        ? translations
+                        : new MarkdownString().appendText(
+                              unchangedTranslation(),
+                          ),
                     range,
                 );
             } catch (error) {
@@ -68,7 +72,12 @@ export function registerHover(translate: Translator, log: LogOutputChannel) {
                     error instanceof Error ? error.message : String(error),
                 );
                 if (!cancellation.isCancellationRequested)
-                    return new Hover(translationFailure(error), range);
+                    return new Hover(
+                        new MarkdownString().appendText(
+                            translationFailure(error),
+                        ),
+                        range,
+                    );
             }
         },
     });
