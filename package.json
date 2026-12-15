@@ -3,7 +3,7 @@
     "displayName": "SideRead",
     "icon": "icon.png",
     "description": "%description%",
-    "version": "4.0.3",
+    "version": "4.1.0",
     "publisher": "zz-zhi54",
     "license": "UNLICENSED",
     "repository": {
@@ -67,6 +67,11 @@
                 "title": "%translateSelection%",
                 "category": "SideRead",
                 "enablement": "editorHasSelection"
+            },
+            {
+                "command": "sideread.selectTargetLanguage",
+                "category": "SideRead",
+                "title": "%selectTargetLanguage%"
             },
             {
                 "command": "sideread.configureAI",

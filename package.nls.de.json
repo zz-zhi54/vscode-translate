@@ -1,0 +1,10 @@
+{
+    "description": "Übersetzt die beim Bewegen des Mauszeigers eingeblendete Dokumentation und den ausgewählten Text in VS Code.",
+    "translateSelection": "Ausgewählten Text übersetzen",
+    "provider": "Dienst zum Übersetzen von eingeblendeter Dokumentation und ausgewähltem Text. Für KI-Dienste zuerst „SideRead: KI-Übersetzung konfigurieren“ ausführen.",
+    "google": "Google Übersetzer",
+    "bing": "Bing Übersetzer",
+    "targetLanguage": "Zielsprache für eingeblendete Dokumentation und ausgewählten Text. Standard ist vereinfachtes Chinesisch (zh-CN). „SideRead: Zielsprache auswählen“ ausführen oder ein Sprachkürzel eingeben.",
+    "configureAI": "KI-Übersetzung konfigurieren",
+    "selectTargetLanguage": "Zielsprache auswählen"
+}

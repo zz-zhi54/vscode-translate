@@ -1,4 +1,13 @@
-import { commands, window, workspace } from 'vscode';
+import {
+    commands,
+    languages,
+    SignatureHelpTriggerKind,
+    window,
+    type CancellationToken,
+    type Position,
+    type TextDocument,
+    type TextEditorSelectionChangeEvent,
+} from 'vscode';
 import { registerSelectionTranslation } from '../../src/features/selection/register';
 
 jest.mock(
@@ -8,16 +17,19 @@ jest.mock(
             t: (message: string, detail = '') => message.replace('{0}', detail),
         },
         commands: { registerCommand: jest.fn(), executeCommand: jest.fn() },
-        Disposable: { from: jest.fn() },
-        MarkdownString: class {
-            value = '';
-            appendText(text: string) {
-                this.value = text;
-                return this;
-            }
+        Disposable: class {
+            static from = jest.fn();
+        },
+        languages: { registerSignatureHelpProvider: jest.fn() },
+        SignatureHelp: class {},
+        SignatureHelpTriggerKind: { Invoke: 1, TriggerCharacter: 2 },
+        SignatureInformation: class {
+            constructor(
+                public label: string,
+                public documentation: string,
+            ) {}
         },
         window: {
-            createTextEditorDecorationType: jest.fn(() => ({})),
             onDidChangeActiveTextEditor: jest.fn(),
             onDidChangeTextEditorSelection: jest.fn(),
         },
@@ -28,70 +40,106 @@ jest.mock(
 
 function setup() {
     jest.clearAllMocks();
+    const position = {
+        isEqual: (other: unknown) => other === position,
+    } as Position;
     const selection = {
+        active: position,
         isEmpty: false,
         isEqual: (other: unknown) => other === selection,
     };
     const document = {
-        getText: jest.fn(() => 'First line\nSecond line'),
+        getText: () => 'First line\nSecond line',
+        languageId: 'typescript',
+        uri: { scheme: 'file' },
         version: 1,
     };
-    const editor = { document, selection, setDecorations: jest.fn() };
+    const editor = { document, selection };
     Object.assign(window, { activeTextEditor: editor });
-    let finish!: (value: string) => void;
-    const translate = jest.fn(
-        () =>
-            new Promise<string>((resolve) => {
-                finish = resolve;
-            }),
-    );
+    const register = jest.mocked(languages.registerSignatureHelpProvider);
+    const dispose = jest.fn();
+    register.mockReturnValue({ dispose });
+    const translate = jest.fn(async () => '第一行\n第二行');
     registerSelectionTranslation(translate);
     const [, run] = jest.mocked(commands.registerCommand).mock.calls[0];
-    return { editor, translate, run, finish: (value: string) => finish(value) };
+
+    async function hint(
+        triggerKind = SignatureHelpTriggerKind.Invoke,
+        doc = document,
+        pos = position,
+    ) {
+        const [, provider] = register.mock.lastCall!;
+        const result = await provider.provideSignatureHelp(
+            doc as unknown as TextDocument,
+            pos,
+            {} as CancellationToken,
+            {
+                triggerKind,
+                isRetrigger: false,
+                triggerCharacter: undefined,
+                activeSignatureHelp: undefined,
+            },
+        );
+        return result?.signatures[0]?.documentation;
+    }
+    return { editor, document, register, dispose, translate, run, hint };
 }
 
-test('translates the entire primary selection and opens its native hover', async () => {
-    const { editor, translate, run, finish } = setup();
-    const pending = run();
-    expect(translate).toHaveBeenCalledWith('First line\nSecond line');
-    finish('两行文本');
-    await pending;
-    expect(editor.setDecorations).toHaveBeenCalledWith(expect.anything(), [
-        {
-            range: editor.selection,
-            hoverMessage: expect.objectContaining({ value: '两行文本' }),
-        },
-    ]);
-    expect(commands.executeCommand).toHaveBeenCalledWith(
-        'editor.action.showHover',
-    );
-});
-
-test('a late result cannot reopen the hover after the document changes', async () => {
-    const { editor, run, finish } = setup();
-    const pending = run();
-    editor.document.version++;
-    const [onChange] = jest.mocked(workspace.onDidChangeTextDocument).mock
-        .calls[0];
-    onChange({
-        document: editor.document,
-        contentChanges: [{}],
-    } as unknown as import('vscode').TextDocumentChangeEvent);
-    finish('过期的译文');
-    await pending;
-    expect(commands.executeCommand).not.toHaveBeenCalled();
-});
-
-test('identical text has a visible status and provider errors appear in the selection hover', async () => {
-    const { editor, translate, run } = setup();
-    translate.mockResolvedValueOnce(editor.document.getText());
+test('shows plain text next to the selection and leaves subsequent parameter hints alone', async () => {
+    const { run, translate, hint, document, editor, dispose } = setup();
     await run();
+    expect(translate).toHaveBeenCalledWith('First line\nSecond line');
+    expect(commands.executeCommand).toHaveBeenCalledWith(
+        'editor.action.triggerParameterHints',
+    );
     expect(
-        editor.setDecorations.mock.lastCall?.[1][0].hoverMessage.value,
-    ).toContain('matches the original');
+        await hint(SignatureHelpTriggerKind.TriggerCharacter),
+    ).toBeUndefined();
+    expect(await hint(undefined, { ...document })).toBeUndefined();
+    expect(
+        await hint(undefined, document, {
+            isEqual: () => false,
+        } as unknown as Position),
+    ).toBeUndefined();
+    expect(await hint()).toBe('第一行\n第二行');
+    expect(await hint()).toBeUndefined();
+    expect(dispose).not.toHaveBeenCalled();
+    const [onSelection] = jest.mocked(window.onDidChangeTextEditorSelection)
+        .mock.calls[0];
+    onSelection({
+        textEditor: editor,
+        selections: [{}],
+    } as unknown as TextEditorSelectionChangeEvent);
+    expect(dispose).toHaveBeenCalledTimes(1);
+});
+
+test('a late translation cannot open a popup after an edit or replace a newer result', async () => {
+    const { run, document, translate, register, hint } = setup();
+    const stale = run();
+    document.version++;
+    await stale;
+    expect(register).not.toHaveBeenCalled();
+    let resolve!: (value: string) => void;
+    translate.mockImplementationOnce(
+        () =>
+            new Promise((r) => {
+                resolve = r;
+            }),
+    );
+    const first = run();
+    await run();
+    resolve('过期译文');
+    await first;
+    expect(register).toHaveBeenCalledTimes(1);
+    expect(await hint()).toBe('第一行\n第二行');
+});
+
+test('identical text and provider errors use the same popup', async () => {
+    const { document, translate, run, hint } = setup();
+    translate.mockResolvedValueOnce(document.getText());
+    await run();
+    expect(await hint()).toContain('matches the original');
     translate.mockRejectedValueOnce(new Error('HTTP 429'));
     await run();
-    expect(editor.setDecorations.mock.lastCall?.[1][0].hoverMessage.value).toBe(
-        'Translation failed: HTTP 429',
-    );
+    expect(await hint()).toBe('Translation failed: HTTP 429');
 });

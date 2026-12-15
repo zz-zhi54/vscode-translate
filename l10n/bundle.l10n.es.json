@@ -1,0 +1,15 @@
+{
+    "The translation matches the original. You can change the target language in SideRead settings.": "La traducción coincide con el original. Puedes cambiar el idioma de destino en la configuración de SideRead.",
+    "Translation failed: {0}": "Error de traducción: {0}",
+    "Not configured": "Sin configurar",
+    "Set up this provider with the SideRead: Configure AI Translation command.": "Configura primero este servicio con el comando «SideRead: Configurar la traducción con IA».",
+    "SideRead · Configure AI Translation": "SideRead · Configurar la traducción con IA",
+    "Select a connection to configure or edit it": "Selecciona una conexión para configurarla o editarla",
+    "Enter an HTTP(S) API base URL, including the version prefix (for example /v1).": "Escribe una URL base de API HTTP(S) con el prefijo de versión (por ejemplo, /v1).",
+    "API base URL, including the version prefix (for example /v1)": "URL base de la API con el prefijo de versión (por ejemplo, /v1)",
+    "Model ID served by this endpoint": "Identificador del modelo disponible en este punto de conexión",
+    "Enter a model ID.": "Escribe un identificador de modelo.",
+    "API key for {0} (optional for local services)": "Clave de API de {0} (opcional para servicios locales)",
+    "{0} saved. Select it in the SideRead provider setting to use it.": "Se ha guardado {0}. Para usarlo, selecciónalo como proveedor en la configuración de SideRead.",
+    "Target language (current: {0})": "Idioma de destino (actual: {0})"
+}

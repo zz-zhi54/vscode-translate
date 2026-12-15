@@ -1,0 +1,10 @@
+{
+    "description": "VS Code’da fareyle üzerine gelindiğinde gösterilen belgeleri ve seçili metni çevirir.",
+    "translateSelection": "Seçili metni çevir",
+    "provider": "Fareyle üzerine gelindiğinde gösterilen belgeleri ve seçili metni çevirmek için kullanılan hizmet. Yapay zekâ için önce “SideRead: Yapay zekâ ile çeviriyi yapılandır” komutunu çalıştırın.",
+    "google": "Google Çeviri",
+    "bing": "Bing Çeviri",
+    "targetLanguage": "Belgelerin ve seçili metnin çevrileceği dil. Varsayılan dil Basitleştirilmiş Çince (zh-CN). “SideRead: Hedef dili seç” komutunu çalıştırın veya bir dil etiketi girin.",
+    "configureAI": "Yapay zekâ ile çeviriyi yapılandır",
+    "selectTargetLanguage": "Hedef dili seç"
+}

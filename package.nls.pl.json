@@ -1,0 +1,10 @@
+{
+    "description": "Tłumaczy dokumentację wyświetlaną po najechaniu kursorem i zaznaczony tekst w VS Code.",
+    "translateSelection": "Przetłumacz zaznaczony tekst",
+    "provider": "Usługa tłumaczenia dokumentacji w dymkach i zaznaczonego tekstu. Aby używać AI, najpierw uruchom polecenie „SideRead: Skonfiguruj tłumaczenie z użyciem AI”.",
+    "google": "Tłumacz Google",
+    "bing": "Tłumacz Bing",
+    "targetLanguage": "Język docelowy dokumentacji w dymkach i zaznaczonego tekstu. Domyślnie jest to chiński uproszczony (zh-CN). Uruchom polecenie „SideRead: Wybierz język docelowy” lub wpisz tag języka.",
+    "configureAI": "Skonfiguruj tłumaczenie z użyciem AI",
+    "selectTargetLanguage": "Wybierz język docelowy"
+}

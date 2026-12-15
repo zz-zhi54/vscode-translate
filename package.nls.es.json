@@ -1,0 +1,10 @@
+{
+    "description": "Traduce la documentación que aparece al pasar el cursor y el texto seleccionado en VS Code.",
+    "translateSelection": "Traducir el texto seleccionado",
+    "provider": "Servicio para traducir la documentación emergente y el texto seleccionado. Para usar IA, ejecuta primero «SideRead: Configurar la traducción con IA».",
+    "google": "Traductor de Google",
+    "bing": "Traductor de Bing",
+    "targetLanguage": "Idioma de destino para la documentación emergente y el texto seleccionado. El valor predeterminado es chino simplificado (zh-CN). Ejecuta «SideRead: Seleccionar el idioma de destino» o escribe una etiqueta de idioma.",
+    "configureAI": "Configurar la traducción con IA",
+    "selectTargetLanguage": "Seleccionar el idioma de destino"
+}

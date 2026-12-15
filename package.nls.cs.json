@@ -1,0 +1,10 @@
+{
+    "description": "Překládá dokumentaci zobrazenou při najetí myší a vybraný text ve VS Code.",
+    "translateSelection": "Přeložit vybraný text",
+    "provider": "Služba pro překlad dokumentace zobrazené při najetí myší a vybraného textu. Pokud chcete používat AI, spusťte nejdřív příkaz „SideRead: Nastavit překlad pomocí AI“.",
+    "google": "Překladač Google",
+    "bing": "Překladač Bing",
+    "targetLanguage": "Cílový jazyk pro překlad dokumentace a vybraného textu. Výchozí je zjednodušená čínština (zh-CN). Spusťte příkaz „SideRead: Vybrat cílový jazyk“ nebo zadejte jazykovou značku.",
+    "configureAI": "Nastavit překlad pomocí AI",
+    "selectTargetLanguage": "Vybrat cílový jazyk"
+}

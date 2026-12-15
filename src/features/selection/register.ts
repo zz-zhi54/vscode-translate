@@ -1,8 +1,11 @@
 import {
     commands,
     Disposable,
-    MarkdownString,
+    languages,
     Selection,
+    SignatureHelp,
+    SignatureHelpTriggerKind,
+    SignatureInformation,
     TextEditor,
     window,
     workspace,
@@ -10,17 +13,54 @@ import {
 import type { Translator } from '../../translation/translator';
 import { translationFailure, unchangedTranslation } from '../messages';
 
+// A context-menu click can leave the editor hover in drag-selection mode.
+// The parameter hints widget stays at the cursor while the mouse moves.
+function registerResult(
+    editor: TextEditor,
+    selection: Selection,
+    text: string,
+) {
+    const { document } = editor;
+    let shown = false;
+    return languages.registerSignatureHelpProvider(
+        { language: document.languageId, scheme: document.uri.scheme },
+        {
+            provideSignatureHelp(doc, position, _token, context) {
+                if (
+                    shown ||
+                    context.triggerKind !== SignatureHelpTriggerKind.Invoke ||
+                    doc !== document ||
+                    !position.isEqual(selection.active)
+                )
+                    return;
+
+                // Disposing the provider here would also close its widget.
+                // Only answer once so normal parameter hints still work.
+                shown = true;
+                const help = new SignatureHelp();
+                help.signatures = [new SignatureInformation('SideRead', text)];
+                return help;
+            },
+        },
+    );
+}
+
 export function registerSelectionTranslation(translate: Translator) {
-    const decoration = window.createTextEditorDecorationType({});
-    let active: { editor: TextEditor; selection: Selection } | undefined;
+    let active:
+        | {
+              editor: TextEditor;
+              selection: Selection;
+              provider?: Disposable;
+          }
+        | undefined;
 
     function clear() {
-        active?.editor.setDecorations(decoration, []);
+        active?.provider?.dispose();
         active = undefined;
     }
 
     return Disposable.from(
-        decoration,
+        new Disposable(clear),
         commands.registerCommand('sideread.translateSelection', async () => {
             const editor = window.activeTextEditor;
             if (!editor || editor.selection.isEmpty) return;
@@ -31,31 +71,20 @@ export function registerSelectionTranslation(translate: Translator) {
             const request = { editor, selection };
             active = request;
             const version = editor.document.version;
-            let hoverMessage: MarkdownString;
+            let result: string;
             try {
                 const translated = await translate(text);
-                hoverMessage =
-                    translated === text
-                        ? unchangedTranslation()
-                        : new MarkdownString().appendText(translated);
+                result =
+                    translated === text ? unchangedTranslation() : translated;
             } catch (error) {
-                hoverMessage = translationFailure(error);
+                result = translationFailure(error);
             }
-            // The user may have edited, switched editors or requested another translation.
-            if (
-                active !== request ||
-                window.activeTextEditor !== editor ||
-                editor.document.version !== version ||
-                !selection.isEqual(editor.selection)
-            )
+            if (active !== request || editor.document.version !== version)
                 return;
-            editor.setDecorations(decoration, [
-                {
-                    range: selection,
-                    hoverMessage,
-                },
-            ]);
-            await commands.executeCommand('editor.action.showHover');
+            active.provider = registerResult(editor, selection, result);
+            await commands.executeCommand(
+                'editor.action.triggerParameterHints',
+            );
         }),
         window.onDidChangeActiveTextEditor(clear),
         window.onDidChangeTextEditorSelection((event) => {
