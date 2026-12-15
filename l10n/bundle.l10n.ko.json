@@ -1,0 +1,15 @@
+{
+    "The translation matches the original. You can change the target language in SideRead settings.": "번역 결과가 원문과 같습니다. SideRead 설정에서 번역 대상 언어를 변경할 수 있습니다.",
+    "Translation failed: {0}": "번역 실패: {0}",
+    "Not configured": "구성되지 않음",
+    "Set up this provider with the SideRead: Configure AI Translation command.": "먼저 \"SideRead: AI 번역 구성\" 명령으로 이 서비스를 설정하세요.",
+    "SideRead · Configure AI Translation": "SideRead · AI 번역 구성",
+    "Select a connection to configure or edit it": "설정하거나 수정할 연결을 선택하세요",
+    "Enter an HTTP(S) API base URL, including the version prefix (for example /v1).": "버전 접두사(예: /v1)를 포함한 HTTP(S) API 기본 URL을 입력하세요.",
+    "API base URL, including the version prefix (for example /v1)": "버전 접두사(예: /v1)를 포함한 API 기본 URL",
+    "Model ID served by this endpoint": "이 엔드포인트에서 제공하는 모델 ID",
+    "Enter a model ID.": "모델 ID를 입력하세요.",
+    "API key for {0} (optional for local services)": "{0} API 키(로컬 서비스의 경우 선택 사항)",
+    "{0} saved. Select it in the SideRead provider setting to use it.": "{0} 설정을 저장했습니다. 사용하려면 SideRead 설정에서 해당 번역 서비스를 선택하세요.",
+    "Target language (current: {0})": "번역 대상 언어(현재: {0})"
+}

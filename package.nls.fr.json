@@ -1,0 +1,10 @@
+{
+    "description": "Traduit la documentation affichée au survol et le texte sélectionné dans VS Code.",
+    "translateSelection": "Traduire le texte sélectionné",
+    "provider": "Service de traduction de la documentation affichée au survol et du texte sélectionné. Pour utiliser l’IA, exécutez d’abord « SideRead: Configurer la traduction par IA ».",
+    "google": "Google Traduction",
+    "bing": "Traducteur Bing",
+    "targetLanguage": "Langue cible de la documentation affichée au survol et du texte sélectionné. Par défaut, le chinois simplifié (zh-CN) est utilisé. Exécutez « SideRead: Choisir la langue cible » ou saisissez une balise de langue.",
+    "configureAI": "Configurer la traduction par IA",
+    "selectTargetLanguage": "Choisir la langue cible"
+}

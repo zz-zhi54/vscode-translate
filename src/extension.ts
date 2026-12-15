@@ -1,6 +1,7 @@
 import { ExtensionContext, window } from 'vscode';
 import { registerConfigureAI } from './features/ai/configure';
 import { registerHover } from './features/hover/register';
+import { registerTargetLanguage } from './features/targetLanguage';
 import { registerSelectionTranslation } from './features/selection/register';
 import { createAIProfiles } from './preferences/aiProfiles';
 import { getSettings } from './preferences/settings';
@@ -16,6 +17,7 @@ export function activate(context: ExtensionContext) {
     context.subscriptions.push(
         output,
         registerConfigureAI(profiles),
+        registerTargetLanguage(),
         registerHover(translate, output),
         registerSelectionTranslation(translate),
     );

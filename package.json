@@ -69,6 +69,11 @@
                 "enablement": "editorHasSelection"
             },
             {
+                "command": "sideread.selectTargetLanguage",
+                "category": "SideRead",
+                "title": "%selectTargetLanguage%"
+            },
+            {
                 "command": "sideread.configureAI",
                 "category": "SideRead",
                 "title": "%configureAI%"

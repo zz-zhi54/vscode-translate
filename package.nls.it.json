@@ -1,0 +1,10 @@
+{
+    "description": "Traduce la documentazione visualizzata al passaggio del mouse e il testo selezionato in VS Code.",
+    "translateSelection": "Traduci il testo selezionato",
+    "provider": "Servizio per tradurre la documentazione visualizzata al passaggio del mouse e il testo selezionato. Per usare l’IA, esegui prima “SideRead: Configura la traduzione con IA”.",
+    "google": "Google Traduttore",
+    "bing": "Traduttore Bing",
+    "targetLanguage": "Lingua di destinazione per la documentazione e il testo selezionato. Per impostazione predefinita viene usato il cinese semplificato (zh-CN). Esegui “SideRead: Seleziona la lingua di destinazione” o inserisci un tag di lingua.",
+    "configureAI": "Configura la traduzione con IA",
+    "selectTargetLanguage": "Seleziona la lingua di destinazione"
+}

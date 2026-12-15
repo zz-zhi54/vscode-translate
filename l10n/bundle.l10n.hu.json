@@ -1,0 +1,15 @@
+{
+    "The translation matches the original. You can change the target language in SideRead settings.": "A fordítás megegyezik az eredetivel. A célnyelvet a SideRead beállításaiban módosíthatja.",
+    "Translation failed: {0}": "A fordítás sikertelen: {0}",
+    "Not configured": "Nincs beállítva",
+    "Set up this provider with the SideRead: Configure AI Translation command.": "Először állítsa be a szolgáltatást a „SideRead: AI-alapú fordítás beállítása” paranccsal.",
+    "SideRead · Configure AI Translation": "SideRead · AI-alapú fordítás beállítása",
+    "Select a connection to configure or edit it": "Válassza ki a beállítani vagy módosítani kívánt kapcsolatot",
+    "Enter an HTTP(S) API base URL, including the version prefix (for example /v1).": "Adja meg az API HTTP(S) alapcímét a verzió előtagjával együtt (például /v1).",
+    "API base URL, including the version prefix (for example /v1)": "Az API alapcíme a verzió előtagjával együtt (például /v1)",
+    "Model ID served by this endpoint": "Az ezen a végponton elérhető modell azonosítója",
+    "Enter a model ID.": "Adja meg a modell azonosítóját.",
+    "API key for {0} (optional for local services)": "API-kulcs ehhez: {0} (helyi szolgáltatásoknál nem kötelező)",
+    "{0} saved. Select it in the SideRead provider setting to use it.": "A(z) {0} beállításait mentettük. A használathoz válassza ki ezt a szolgáltatót a SideRead beállításaiban.",
+    "Target language (current: {0})": "Célnyelv (jelenleg: {0})"
+}

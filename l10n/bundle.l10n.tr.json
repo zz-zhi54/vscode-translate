@@ -1,0 +1,15 @@
+{
+    "The translation matches the original. You can change the target language in SideRead settings.": "Çeviri özgün metinle aynı. Hedef dili SideRead ayarlarından değiştirebilirsiniz.",
+    "Translation failed: {0}": "Çeviri başarısız oldu: {0}",
+    "Not configured": "Yapılandırılmadı",
+    "Set up this provider with the SideRead: Configure AI Translation command.": "Önce “SideRead: Yapay zekâ ile çeviriyi yapılandır” komutuyla bu hizmeti ayarlayın.",
+    "SideRead · Configure AI Translation": "SideRead · Yapay zekâ ile çeviriyi yapılandır",
+    "Select a connection to configure or edit it": "Yapılandırmak veya düzenlemek için bir bağlantı seçin",
+    "Enter an HTTP(S) API base URL, including the version prefix (for example /v1).": "Sürüm ön ekini (ör. /v1) içeren bir HTTP(S) API temel URL’si girin.",
+    "API base URL, including the version prefix (for example /v1)": "Sürüm ön ekini (ör. /v1) içeren API temel URL’si",
+    "Model ID served by this endpoint": "Bu uç noktada sunulan modelin kimliği",
+    "Enter a model ID.": "Bir model kimliği girin.",
+    "API key for {0} (optional for local services)": "{0} için API anahtarı (yerel hizmetlerde isteğe bağlı)",
+    "{0} saved. Select it in the SideRead provider setting to use it.": "{0} kaydedildi. Kullanmak için SideRead ayarlarında bu sağlayıcıyı seçin.",
+    "Target language (current: {0})": "Hedef dil (geçerli: {0})"
+}

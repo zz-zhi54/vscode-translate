@@ -1,0 +1,10 @@
+{
+    "description": "VS Code のホバーに表示されるドキュメントや選択したテキストを翻訳します。",
+    "translateSelection": "選択したテキストを翻訳",
+    "provider": "ホバーのドキュメントと選択したテキストの翻訳に使うサービスです。AI を使うには、先に「SideRead: AI 翻訳を構成」を実行してください。",
+    "google": "Google 翻訳",
+    "bing": "Bing 翻訳",
+    "targetLanguage": "ホバーと選択したテキストの翻訳先です。既定は簡体字中国語 (zh-CN) です。「SideRead: 翻訳先の言語を選択」を実行するか、言語タグを入力してください。",
+    "configureAI": "AI 翻訳を構成",
+    "selectTargetLanguage": "翻訳先の言語を選択"
+}

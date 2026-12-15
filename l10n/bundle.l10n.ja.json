@@ -1,0 +1,15 @@
+{
+    "The translation matches the original. You can change the target language in SideRead settings.": "翻訳結果は原文と同じです。SideRead の設定で翻訳先の言語を変更できます。",
+    "Translation failed: {0}": "翻訳に失敗しました: {0}",
+    "Not configured": "未構成",
+    "Set up this provider with the SideRead: Configure AI Translation command.": "先に「SideRead: AI 翻訳を構成」を実行して、このサービスを設定してください。",
+    "SideRead · Configure AI Translation": "SideRead · AI 翻訳を構成",
+    "Select a connection to configure or edit it": "設定または編集する接続を選択してください",
+    "Enter an HTTP(S) API base URL, including the version prefix (for example /v1).": "バージョンのプレフィックス（例: /v1）を含む HTTP(S) API のベース URL を入力してください。",
+    "API base URL, including the version prefix (for example /v1)": "API のベース URL（/v1 などのバージョンのプレフィックスを含む）",
+    "Model ID served by this endpoint": "このエンドポイントで使用するモデル ID",
+    "Enter a model ID.": "モデル ID を入力してください。",
+    "API key for {0} (optional for local services)": "{0} の API キー（ローカルサービスでは省略可能）",
+    "{0} saved. Select it in the SideRead provider setting to use it.": "{0} を保存しました。使用するには、SideRead の翻訳サービスの設定で選択してください。",
+    "Target language (current: {0})": "翻訳先の言語（現在: {0}）"
+}

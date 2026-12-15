@@ -1,0 +1,15 @@
+{
+    "The translation matches the original. You can change the target language in SideRead settings.": "Překlad se shoduje s originálem. Cílový jazyk můžete změnit v nastavení SideRead.",
+    "Translation failed: {0}": "Překlad se nezdařil: {0}",
+    "Not configured": "Nenastaveno",
+    "Set up this provider with the SideRead: Configure AI Translation command.": "Nejdřív tuto službu nastavte příkazem „SideRead: Nastavit překlad pomocí AI“.",
+    "SideRead · Configure AI Translation": "SideRead · Nastavit překlad pomocí AI",
+    "Select a connection to configure or edit it": "Vyberte připojení, které chcete nastavit nebo upravit",
+    "Enter an HTTP(S) API base URL, including the version prefix (for example /v1).": "Zadejte základní adresu URL rozhraní API s protokolem HTTP(S) a předponou verze (např. /v1).",
+    "API base URL, including the version prefix (for example /v1)": "Základní adresa URL rozhraní API s předponou verze (např. /v1)",
+    "Model ID served by this endpoint": "ID modelu dostupného na této adrese",
+    "Enter a model ID.": "Zadejte ID modelu.",
+    "API key for {0} (optional for local services)": "Klíč API pro {0} (u místních služeb nepovinný)",
+    "{0} saved. Select it in the SideRead provider setting to use it.": "Nastavení pro {0} bylo uloženo. Pokud chcete tuto službu používat, vyberte ji v nastavení poskytovatele v SideRead.",
+    "Target language (current: {0})": "Cílový jazyk (aktuálně: {0})"
+}

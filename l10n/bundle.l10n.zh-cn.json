@@ -10,5 +10,6 @@
     "Model ID served by this endpoint": "该服务使用的模型 ID",
     "Enter a model ID.": "请输入模型 ID。",
     "API key for {0} (optional for local services)": "{0} 的 API 密钥（本地服务可留空）",
-    "{0} saved. Select it in the SideRead provider setting to use it.": "已保存 {0}。在 SideRead 的翻译源设置中选择它即可使用。"
+    "{0} saved. Select it in the SideRead provider setting to use it.": "已保存 {0}。在 SideRead 的翻译源设置中选择它即可使用。",
+    "Target language (current: {0})": "目标语言（当前为 {0}）"
 }

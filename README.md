@@ -6,7 +6,9 @@ SideRead translates the documentation already shown when you hover over a VS Cod
 
 To translate a word or passage directly, select it in the editor, right-click and choose **Translate Selected Text**. SideRead displays the translation in the editor hover using the same provider and target language.
 
-SideRead shows its commands and prompts in the VS Code display language (English, Simplified Chinese, or Traditional Chinese). Hover and selection translations default to Simplified Chinese (`zh-CN`) in every display language. To choose another target, set `sideread.targetLanguage` to a language tag such as `en`, `zh-TW`, or `ja`. Clear the setting to restore the default.
+SideRead commands and prompts follow the [VS Code display language](https://code.visualstudio.com/docs/configure/locales#_available-locales). Changing the display language leaves your translation target unchanged.
+
+Run **SideRead: Select Target Language** to choose from 15 languages for both hover and selection translations. You can search by name or language tag. For other languages, enter a tag supported by your provider in `sideread.targetLanguage`. Clear the setting to restore Simplified Chinese (`zh-CN`). The command updates your user settings unless the workspace already overrides the target language.
 
 Use `sideread.provider` to choose Google Translate (default), Bing Translator, MyMemory, or a configured AI service.
 

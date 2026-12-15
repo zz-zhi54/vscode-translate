@@ -1,0 +1,10 @@
+{
+    "description": "Lefordítja a VS Code-ban az egérmutató alatt megjelenő dokumentációt és a kijelölt szöveget.",
+    "translateSelection": "Kijelölt szöveg fordítása",
+    "provider": "A felugró dokumentáció és a kijelölt szöveg fordításához használt szolgáltatás. Az AI használatához először futtassa a „SideRead: AI-alapú fordítás beállítása” parancsot.",
+    "google": "Google Fordító",
+    "bing": "Bing Fordító",
+    "targetLanguage": "A dokumentáció és a kijelölt szöveg fordításának célnyelve. Az alapértelmezés az egyszerűsített kínai (zh-CN). Futtassa a „SideRead: Célnyelv kiválasztása” parancsot, vagy adjon meg egy nyelvi kódot.",
+    "configureAI": "AI-alapú fordítás beállítása",
+    "selectTargetLanguage": "Célnyelv kiválasztása"
+}
