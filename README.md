@@ -4,7 +4,7 @@ English | [简体中文](./README.zh-CN.md)
 
 SideRead translates the documentation already shown when you hover over a VS Code setting, class, method, or other documented symbol. The translation appears alongside the original. Code signatures and fenced examples keep their original text.
 
-To translate a word or passage, select it in the editor, right-click and choose **Translate Selected Text**. The translation opens in a **SideRead** tab beside the editor. You can read and copy the text there until you close the tab or translate another selection. Selection and hover translations use the same provider and target language.
+To translate a word or passage, select it in the editor, right-click and choose **Translate Selected Text**. A **SideRead** popup appears next to the selection. Move the pointer into the popup to select and copy the translation. Click elsewhere in the editor or press Esc to dismiss it. Selection and hover translations use the same provider and target language.
 
 SideRead commands and prompts follow the [VS Code display language](https://code.visualstudio.com/docs/configure/locales#_available-locales). Changing the display language leaves your translation target unchanged.
 

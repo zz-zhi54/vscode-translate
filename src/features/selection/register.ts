@@ -1,82 +1,75 @@
-import { randomUUID } from 'node:crypto';
 import {
     commands,
     Disposable,
+    languages,
     Selection,
+    SignatureHelp,
+    SignatureHelpTriggerKind,
+    SignatureInformation,
     TextEditor,
-    ViewColumn,
-    WebviewPanel,
     window,
+    workspace,
 } from 'vscode';
 import type { Translator } from '../../translation/translator';
 import { translationFailure, unchangedTranslation } from '../messages';
 
-function resultHtml(text: string) {
-    // Provider responses and error messages are plain text, never trusted markup.
-    const content = text
-        .replaceAll('&', '&amp;')
-        .replaceAll('<', '&lt;')
-        .replaceAll('>', '&gt;');
-    const nonce = randomUUID();
-    return `<!doctype html>
-<html>
-<head>
-    <meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'nonce-${nonce}'">
-    <style nonce="${nonce}">
-        main {
-            max-width: 70ch;
-            margin: 1.25em auto;
-            font-size: var(--vscode-editor-font-size);
-            line-height: 1.65;
-            white-space: pre-wrap;
-            overflow-wrap: anywhere;
-        }
-    </style>
-</head>
-<body><main dir="auto">${content}</main></body>
-</html>`;
+// A context-menu click can leave the editor hover in drag-selection mode.
+// The parameter hints widget stays at the cursor while the mouse moves.
+function registerResult(
+    editor: TextEditor,
+    selection: Selection,
+    text: string,
+) {
+    const { document } = editor;
+    let shown = false;
+    return languages.registerSignatureHelpProvider(
+        { language: document.languageId, scheme: document.uri.scheme },
+        {
+            provideSignatureHelp(doc, position, _token, context) {
+                if (
+                    shown ||
+                    context.triggerKind !== SignatureHelpTriggerKind.Invoke ||
+                    doc !== document ||
+                    !position.isEqual(selection.active)
+                )
+                    return;
+
+                // Disposing the provider here would also close its widget.
+                // Only answer once so normal parameter hints still work.
+                shown = true;
+                const help = new SignatureHelp();
+                help.signatures = [new SignatureInformation('SideRead', text)];
+                return help;
+            },
+        },
+    );
 }
 
 export function registerSelectionTranslation(translate: Translator) {
-    let panel: WebviewPanel | undefined;
-    let pending: { editor: TextEditor; selection: Selection } | undefined;
+    let active:
+        | {
+              editor: TextEditor;
+              selection: Selection;
+              provider?: Disposable;
+          }
+        | undefined;
 
-    function cancelPending() {
-        pending = undefined;
-    }
-
-    function showResult(text: string) {
-        if (!panel) {
-            panel = window.createWebviewPanel(
-                'sideread.selection',
-                'SideRead',
-                { viewColumn: ViewColumn.Beside, preserveFocus: true },
-                { localResourceRoots: [] },
-            );
-            panel.onDidDispose(() => {
-                panel = undefined;
-                cancelPending();
-            });
-        } else if (!panel.visible) {
-            panel.reveal(ViewColumn.Beside, true);
-        }
-        panel.webview.html = resultHtml(text);
+    function clear() {
+        active?.provider?.dispose();
+        active = undefined;
     }
 
     return Disposable.from(
-        new Disposable(() => {
-            cancelPending();
-            panel?.dispose();
-        }),
+        new Disposable(clear),
         commands.registerCommand('sideread.translateSelection', async () => {
             const editor = window.activeTextEditor;
             if (!editor || editor.selection.isEmpty) return;
             const selection = editor.selection;
             const text = editor.document.getText(selection);
             if (!text.trim()) return;
+            clear();
             const request = { editor, selection };
-            pending = request;
+            active = request;
             const version = editor.document.version;
             let result: string;
             try {
@@ -86,17 +79,27 @@ export function registerSelectionTranslation(translate: Translator) {
             } catch (error) {
                 result = translationFailure(error);
             }
-            if (pending !== request) return;
-            pending = undefined;
-            if (editor.document.version === version) showResult(result);
+            if (active !== request || editor.document.version !== version)
+                return;
+            active.provider = registerResult(editor, selection, result);
+            await commands.executeCommand(
+                'editor.action.triggerParameterHints',
+            );
         }),
-        window.onDidChangeActiveTextEditor(cancelPending),
+        window.onDidChangeActiveTextEditor(clear),
         window.onDidChangeTextEditorSelection((event) => {
             if (
-                pending?.editor === event.textEditor &&
-                !pending.selection.isEqual(event.selections[0])
+                active?.editor === event.textEditor &&
+                !active.selection.isEqual(event.selections[0])
             )
-                cancelPending();
+                clear();
+        }),
+        workspace.onDidChangeTextDocument((event) => {
+            if (
+                active?.editor.document === event.document &&
+                event.contentChanges.length
+            )
+                clear();
         }),
     );
 }
